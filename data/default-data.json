@@ -1,0 +1,52 @@
+{
+  "pekerja": [
+    { "id": "WRK-001", "nama": "Aditya Pratama", "divisi": "Konstruksi", "gelang": "PROTECT-001", "status": "Aktif" },
+    { "id": "WRK-002", "nama": "Udin Wahyudi", "divisi": "Produksi", "gelang": "PROTECT-002", "status": "Aktif" },
+    { "id": "WRK-003", "nama": "Rizky Mahendra", "divisi": "Maintenance", "gelang": "PROTECT-003", "status": "Aktif" },
+    { "id": "WRK-004", "nama": "Dinda Maharani", "divisi": "Gudang", "gelang": "PROTECT-004", "status": "Tidak Aktif" },
+    { "id": "WRK-005", "nama": "Fajar Ramadhan", "divisi": "Teknik", "gelang": "PROTECT-005", "status": "Aktif" }
+  ],
+  "gelang": [
+    { "id": "PROTECT-001", "pekerja": "WRK-001", "status": "Aktif", "aktivitasTerakhir": "2026-11-15 14:30" },
+    { "id": "PROTECT-002", "pekerja": "WRK-002", "status": "Aktif", "aktivitasTerakhir": "2026-11-15 14:28" },
+    { "id": "PROTECT-003", "pekerja": "WRK-003", "status": "Aktif", "aktivitasTerakhir": "2026-11-15 13:55" },
+    { "id": "PROTECT-004", "pekerja": "WRK-004", "status": "Tidak Aktif", "aktivitasTerakhir": "2026-11-15 10:00" },
+    { "id": "PROTECT-005", "pekerja": "WRK-005", "status": "Aktif", "aktivitasTerakhir": "2026-11-15 14:35" }
+  ],
+  "insiden": [
+    {
+      "id": "INC-001", "waktu": "2026-11-15 09:15", "pekerjaId": "WRK-002", "jenis": "Pelanggaran APD",
+      "prioritas": "Tinggi", "status": "Selesai", "sumber": "CCTV-01",
+      "keterangan": "Pekerja tidak menggunakan helm keselamatan di area konstruksi.",
+      "catatan": "Pekerja telah diperingatkan dan melengkapi APD.",
+      "apd": { "helm": false, "rompi": true, "sepatu": true }
+    },
+    {
+      "id": "INC-002", "waktu": "2026-11-15 10:42", "pekerjaId": "WRK-003", "jenis": "Dugaan Jatuh",
+      "prioritas": "Kritis", "status": "Selesai", "sumber": "PROTECT-003",
+      "keterangan": "Sensor gelang mendeteksi pola gerakan menyerupai jatuh.",
+      "catatan": "Pekerja dikonfirmasi aman, perangkat terpicu oleh gerakan tiba-tiba.",
+      "apd": { "helm": true, "rompi": true, "sepatu": true }
+    },
+    {
+      "id": "INC-003", "waktu": "2026-11-15 11:30", "pekerjaId": "WRK-001", "jenis": "Pelanggaran APD",
+      "prioritas": "Sedang", "status": "Diproses", "sumber": "CCTV-02",
+      "keterangan": "Rompi keselamatan tidak digunakan di area produksi.",
+      "catatan": "",
+      "apd": { "helm": true, "rompi": false, "sepatu": true }
+    },
+    {
+      "id": "INC-004", "waktu": "2026-11-15 13:20", "pekerjaId": "WRK-005", "jenis": "SOS",
+      "prioritas": "Kritis", "status": "Perlu Verifikasi", "sumber": "PROTECT-005",
+      "keterangan": "Tombol SOS ditekan oleh pekerja di area teknik.",
+      "catatan": "",
+      "apd": { "helm": true, "rompi": true, "sepatu": true }
+    }
+  ],
+  "koneksi": {
+    "database": "Belum Terhubung",
+    "mqtt": "Belum Terhubung",
+    "cctvAI": "Simulasi",
+    "gelangESP32": "Simulasi"
+  }
+}
