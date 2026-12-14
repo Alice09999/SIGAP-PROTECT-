@@ -213,7 +213,8 @@ include __DIR__ . '/../includes/sidebar.php';
 <script>
 let targetGelangId = null;
 
-function initPage() {
+async function initPage() {
+  try { await SIGAPState.loadAll(); } catch (e) { /* pesan error sudah ditampilkan */ }
   renderGelangCards();
   renderStatsSummary();
 

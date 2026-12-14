@@ -1,0 +1,23 @@
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credentials*
+
+# Scratch / temporary debug scripts & artifacts
+scratch/
+*.docx
+*.pdf
+*.zip
+*.log
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

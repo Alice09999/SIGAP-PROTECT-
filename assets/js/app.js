@@ -4,9 +4,17 @@ document.addEventListener('DOMContentLoaded', function() {
   initApp();
 });
 
-function initApp() {
+async function initApp() {
   updateClock();
   setInterval(updateClock, 1000);
+
+  // Muat seluruh data dari database MySQL terlebih dahulu
+  try {
+    await SIGAPState.loadAll();
+  } catch (e) {
+    console.error('[SIGAP] Gagal memuat data awal:', e);
+  }
+
   renderNotifDropdown();
   updateBadgeNotif();
   loadUserInfo();
@@ -26,11 +34,71 @@ function initApp() {
 
   // Init page-specific
   if (typeof initPage === 'function') initPage();
+
+  // Inisialisasi auto-polling berkala untuk pembaruan real-time (setiap 4 detik)
+  initRealtimePolling();
   
   // Render icons again after dynamic content
   setTimeout(() => {
     if (typeof lucide !== 'undefined') lucide.createIcons();
   }, 100);
+}
+
+// ===========================
+// REAL-TIME AUTO-POLLING (3-5s)
+// ===========================
+let _sigapPollingTimer = null;
+let _sigapLastStatsSig = '';
+let _sigapIsPolling = false;
+
+function initRealtimePolling() {
+  if (_sigapPollingTimer) {
+    clearInterval(_sigapPollingTimer);
+    _sigapPollingTimer = null;
+  }
+
+  async function pollRealtimeData() {
+    if (_sigapIsPolling) return; // Cegah tumpukan request
+    _sigapIsPolling = true;
+
+    try {
+      const res = await fetch('/sigap-protect/api/stats.php');
+      if (!res.ok) return;
+      const json = await res.json().catch(() => null);
+      if (json && json.success && json.data) {
+        const d = json.data;
+        const currentSig = `${d.totalPekerja}|${d.gelangAktif}|${d.pelanggaranAPD}|${d.dugaanJatuh}|${d.sos}|${d.insidenAktif}|${d.insidenTotal}|${d.notifBelumDibaca}|${d.telemetriTotal}|${d.deteksiCctvTotal}|${d.deteksiLatestId || ''}|${d.insidenLatestId || ''}|${d.insidenLastStatus || ''}|${d.kameraLastUpdate || ''}`;
+
+        // Jika terdapat perubahan data di database, muat ulang state aktif
+        if (_sigapLastStatsSig !== '' && _sigapLastStatsSig !== currentSig) {
+          await SIGAPState.reload();
+          if (typeof renderNotifDropdown === 'function') renderNotifDropdown();
+          if (typeof updateBadgeNotif === 'function') updateBadgeNotif();
+          if (window.SIGAPCctv && typeof SIGAPCctv.loadFromServer === 'function') {
+            await SIGAPCctv.loadFromServer();
+          }
+          if (typeof initChart === 'function') {
+            initChart();
+          }
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        _sigapLastStatsSig = currentSig;
+
+        // Jika sedang di halaman CCTV, sinkronkan data kamera secara berkala
+        if (window.SIGAPCctv && typeof SIGAPCctv.loadFromServer === 'function' && window.location.pathname.includes('cctv')) {
+          await SIGAPCctv.loadFromServer();
+        }
+      }
+    } catch (err) {
+      // Tangani error jaringan secara anggun tanpa memutus timer
+      console.warn('[SIGAP Auto-Polling]', err);
+    } finally {
+      _sigapIsPolling = false;
+    }
+  }
+
+  // Interval polling: 4000 ms (4 detik, sesuai rentang 3-5 detik)
+  _sigapPollingTimer = setInterval(pollRealtimeData, 4000);
 }
 
 // ===========================

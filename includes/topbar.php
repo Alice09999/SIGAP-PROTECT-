@@ -5,8 +5,10 @@ $pageTitles = [
   'dashboard' => ['title'=>'Dashboard','sub'=>'Ringkasan keselamatan pekerja'],
   'pekerja'   => ['title'=>'Data Pekerja','sub'=>'Kelola data pekerja terdaftar'],
   'gelang'    => ['title'=>'Monitoring Gelang PROTECT','sub'=>'Status & presensi gelang PROTECT'],
+  'cctv'      => ['title'=>'CCTV & Deteksi APD','sub'=>'Pemantauan visual & deteksi AI kamera'],
   'insiden'   => ['title'=>'Peringatan & Insiden','sub'=>'Daftar kejadian dan tindakan'],
   'riwayat'   => ['title'=>'Riwayat Aktivitas','sub'=>'Log seluruh aktivitas sistem'],
+  'pengaturan'=> ['title'=>'Pengaturan','sub'=>'Profil pengawas & status integrasi sistem'],
 ];
 $pt = $pageTitles[$page ?? 'dashboard'] ?? ['title'=>'Dashboard','sub'=>''];
 ?>

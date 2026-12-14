@@ -62,7 +62,7 @@ include __DIR__ . '/../includes/sidebar.php';
             <i data-lucide="video" style="width:16px;height:16px"></i>
           </span>
           <span class="card-title" style="font-size:16px">Live CCTV & Deteksi APD Real-Time</span>
-          <span class="badge badge-green" style="font-size:10px">STREAM AKTIF</span>
+          <span class="badge badge-gray cctv-stream-status-badge" style="font-size:10px">OFFLINE</span>
         </div>
         <div class="card-sub" style="margin-top:3px">
           Pengawasan visual langsung area kerja dengan AI Vision YOLOv8 & sinyal getar personal
@@ -80,7 +80,7 @@ include __DIR__ . '/../includes/sidebar.php';
             <button type="button" class="btn btn-secondary btn-sm" onclick="SIGAPCctv.promptEditLokasi()" title="Ubah Nama Tempat Kamera" style="font-size:11px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px">
               <i data-lucide="edit-3" style="width:12px;height:12px"></i> Ubah Lokasi
             </button>
-            <span class="badge badge-green" style="font-size:10px">LIVE</span>
+            <span class="badge badge-orange cctv-live-badge" style="font-size:10px">SIMULASI</span>
           </div>
         </div>
 
@@ -414,13 +414,15 @@ include __DIR__ . '/../includes/sidebar.php';
 // Dashboard runtime logic
 let insidenChart = null;
 
-function initPage() {
+async function initPage() {
+  try { await SIGAPState.loadAll(); } catch (e) { /* pesan error sudah ditampilkan */ }
+
   loadStats();
   renderGelangStatus();
   renderInsidenAktif();
   if (document.getElementById('chart-insiden')) initChart();
   if (typeof SIGAPCctv !== 'undefined') {
-    SIGAPCctv.init();
+    await SIGAPCctv.init();
   }
   if (window.location.search.includes('simulasi=jatuh')) {
     setTimeout(() => {

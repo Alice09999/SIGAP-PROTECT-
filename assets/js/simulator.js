@@ -70,25 +70,27 @@ window.SIGAPSimulator = (function() {
     badge.style.display = jumlah > 0 ? 'flex' : 'none';
   }
 
-  function tambahNotifikasi(judul, pesan, jenis, insidenId) {
+  function tambahNotifikasi(judul, pesan, jenis, insidenId, isSimulasi) {
     const n = {
       id: SIGAPState.generateNotifId(),
       waktu: SIGAPState.nowStr(),
       judul, pesan, jenis,
       dibaca: false,
-      insidenId: insidenId || null
+      insidenId: insidenId || null,
+      sumberData: isSimulasi ? 'simulasi' : 'manual'
     };
     SIGAPState.addNotifikasi(n);
     updateBadgeNotif();
     return n;
   }
 
-  function tambahRiwayat(kategori, aktivitas, detail, user) {
+  function tambahRiwayat(kategori, aktivitas, detail, user, isSimulasi) {
     const log = {
       id: SIGAPState.generateLogId(),
       waktu: SIGAPState.nowStr(),
       kategori, aktivitas, detail,
-      user: user || 'Sistem'
+      user: user || 'Sistem',
+      sumberData: isSimulasi ? 'simulasi' : 'manual'
     };
     SIGAPState.addRiwayat(log);
     return log;
@@ -114,15 +116,16 @@ window.SIGAPSimulator = (function() {
       sumber: 'CCTV-01',
       keterangan: `Pekerja tidak menggunakan APD lengkap di area kerja. (Simulasi)`,
       catatan: '',
-      apd
+      apd,
+      sumberData: 'simulasi'
     };
     SIGAPState.addInsiden(insiden);
     tambahNotifikasi(
       `Pelanggaran APD — ${pekerja.nama}`,
       `APD tidak lengkap terdeteksi. (Simulasi)`,
-      'peringatan', insidenId
+      'peringatan', insidenId, true
     );
-    tambahRiwayat('Insiden', `Pelanggaran APD disimulasikan — ${pekerja.nama}`, `Sumber: CCTV-01`, 'Sistem');
+    tambahRiwayat('Insiden', `Pelanggaran APD disimulasikan — ${pekerja.nama}`, `Sumber: CCTV-01`, 'Sistem', true);
     showToast(`⚠️ Pelanggaran APD: ${pekerja.nama}`, 'peringatan');
     updateStatsDashboard();
     return insiden;
@@ -146,15 +149,16 @@ window.SIGAPSimulator = (function() {
       sumber: gelang ? gelang.id : 'PROTECT-???',
       keterangan: `Sensor gelang mendeteksi pola gerakan menyerupai jatuh. (Simulasi)`,
       catatan: '',
-      apd: { helm: true, rompi: true, sepatu: true }
+      apd: { helm: true, rompi: true, sepatu: true },
+      sumberData: 'simulasi'
     };
     SIGAPState.addInsiden(insiden);
     tambahNotifikasi(
       `🚨 Dugaan Jatuh — ${pekerja.nama}`,
       `Sensor gelang ${gelang ? gelang.id : ''} mendeteksi pola jatuh. (Simulasi)`,
-      'kritis', insidenId
+      'kritis', insidenId, true
     );
-    tambahRiwayat('Insiden', `Dugaan jatuh disimulasikan — ${pekerja.nama}`, `Sumber: ${gelang ? gelang.id : 'N/A'}`, 'Sistem');
+    tambahRiwayat('Insiden', `Dugaan jatuh disimulasikan — ${pekerja.nama}`, `Sumber: ${gelang ? gelang.id : 'N/A'}`, 'Sistem', true);
     showToast(`🚨 Dugaan Jatuh: ${pekerja.nama}`, 'kritis', 6000);
     updateStatsDashboard();
     return insiden;
@@ -178,15 +182,16 @@ window.SIGAPSimulator = (function() {
       sumber: gelang ? gelang.id : 'PROTECT-???',
       keterangan: `Tombol SOS ditekan oleh pekerja. (Simulasi)`,
       catatan: '',
-      apd: { helm: true, rompi: true, sepatu: true }
+      apd: { helm: true, rompi: true, sepatu: true },
+      sumberData: 'simulasi'
     };
     SIGAPState.addInsiden(insiden);
     tambahNotifikasi(
       `🆘 SOS — ${pekerja.nama}`,
       `Panggilan darurat dari ${pekerja.nama}. (Simulasi)`,
-      'kritis', insidenId
+      'kritis', insidenId, true
     );
-    tambahRiwayat('Insiden', `SOS disimulasikan — ${pekerja.nama}`, `Sumber: ${gelang ? gelang.id : 'N/A'}`, 'Sistem');
+    tambahRiwayat('Insiden', `SOS disimulasikan — ${pekerja.nama}`, `Sumber: ${gelang ? gelang.id : 'N/A'}`, 'Sistem', true);
     showToast(`🆘 SOS Darurat: ${pekerja.nama}`, 'kritis', 8000);
     updateStatsDashboard();
     return insiden;
@@ -199,9 +204,27 @@ window.SIGAPSimulator = (function() {
     const pekerja = gelang ? state.pekerja.find(p => p.id === gelang.pekerja) : null;
     const namaPekerja = pekerja ? pekerja.nama : 'Tidak diketahui';
     const polaDeskripsi = pola || '5 Detik Hidup — 5 Detik Mati (Berulang)';
+    const polaGetar = '5 Detik Hidup — 5 Detik Mati (Berulang)';
 
-    tambahRiwayat('Gelang', `Tes getar disimulasikan — ${gelangId}`, `Pola: ${polaDeskripsi} — Pekerja: ${namaPekerja}`, 'Pengawas K3');
+    tambahRiwayat('Gelang', `Tes getar disimulasikan — ${gelangId}`, `Pola: ${polaDeskripsi} — Pekerja: ${namaPekerja}`, 'Pengawas K3', true);
     showToast(`📳 Getaran terkirim ke ${gelangId} (Pola: 5s Hidup — 5s Mati) • ${namaPekerja}`, 'sukses', 4500);
+
+    // Kirim perintah getar ke backend (antrean + MQTT bila broker aktif)
+    if (typeof fetch === 'function') {
+      fetch('/sigap-protect/api/vibrate.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gelangId: gelangId,
+          pola: polaGetar,
+          keterangan: polaDeskripsi,
+          sumberData: 'simulasi'
+        })
+      }).catch(function(err) {
+        console.warn('[SIGAP] Gagal mengirim perintah getar:', err);
+        showToast('Gagal mengirim perintah getar ke database', 'error');
+      });
+    }
 
     // Animasi gelang jika elemen tersedia
     const elGelang = document.querySelector(`[data-gelang="${gelangId}"]`);
@@ -214,17 +237,31 @@ window.SIGAPSimulator = (function() {
   // === SIMULASI GELANG OFFLINE ===
   function simulasiGelangOffline(gelangId) {
     SIGAPState.updateGelang(gelangId, { status: 'Tidak Aktif', aktivitasTerakhir: SIGAPState.nowStr() });
-    tambahRiwayat('Gelang', `Gelang offline: ${gelangId}`, `Status diubah ke Tidak Aktif (Simulasi)`, 'Sistem');
+    tambahRiwayat('Gelang', `Gelang offline: ${gelangId}`, `Status diubah ke Tidak Aktif (Simulasi)`, 'Sistem', true);
     showToast(`📡 Gelang ${gelangId} offline (Simulasi)`, 'peringatan');
     updateStatsDashboard();
     if (typeof updateTabelGelang === 'function') updateTabelGelang();
   }
 
-  // === RESET DEMO ===
+  // === RESET DATA SIMULASI ===
+  // Hanya menghapus data simulasi; data ESP32, AI CCTV, dan data manual
+  // pengawas tetap aman (lihat api/reset.php).
   function resetDemo() {
-    SIGAPState.reset();
-    showToast('🔄 Data simulasi berhasil direset', 'sukses');
-    setTimeout(() => location.reload(), 1000);
+    const selesai = function() {
+      showToast('🔄 Data simulasi berhasil direset', 'sukses');
+      setTimeout(() => location.reload(), 1000);
+    };
+    const gagal = function(err) {
+      console.warn(err);
+      showToast('Gagal mereset data simulasi: ' + (err && err.message ? err.message : err), 'error');
+    };
+
+    const hasil = SIGAPState.reset();
+    if (hasil && typeof hasil.then === 'function') {
+      hasil.then(selesai).catch(gagal);
+    } else {
+      selesai();
+    }
   }
 
   return {

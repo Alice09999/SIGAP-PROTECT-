@@ -103,7 +103,8 @@ include __DIR__ . '/../includes/sidebar.php';
 <script>
 let currentInsidenId = null;
 
-function initPage() {
+async function initPage() {
+  try { await SIGAPState.loadAll(); } catch (e) { /* pesan error sudah ditampilkan */ }
   renderTabelInsiden();
   periksaHighlightUrl();
 }

@@ -5,8 +5,10 @@ $menuItems = [
   'dashboard' => ['icon' => 'layout-dashboard', 'label' => 'Dashboard'],
   'pekerja'   => ['icon' => 'users', 'label' => 'Pekerja'],
   'gelang'    => ['icon' => 'watch', 'label' => 'Absensi & Gelang'],
+  'cctv'      => ['icon' => 'video', 'label' => 'CCTV'],
   'insiden'   => ['icon' => 'alert-triangle', 'label' => 'Insiden'],
   'riwayat'   => ['icon' => 'history', 'label' => 'Riwayat'],
+  'pengaturan'=> ['icon' => 'settings', 'label' => 'Pengaturan'],
 ];
 ?>
 <aside class="sidebar" id="sidebar">

@@ -141,7 +141,8 @@ include __DIR__ . '/../includes/sidebar.php';
 <script>
 let pekerjaToDelete = null;
 
-function initPage() {
+async function initPage() {
+  try { await SIGAPState.loadAll(); } catch (e) { /* pesan error sudah ditampilkan */ }
   renderTabelPekerja();
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('modal') === 'tambah') {

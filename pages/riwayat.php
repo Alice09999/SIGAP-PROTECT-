@@ -88,7 +88,8 @@ include __DIR__ . '/../includes/sidebar.php';
 <?php include __DIR__ . '/../includes/footer.php'; ?>
 
 <script>
-function initPage() {
+async function initPage() {
+  try { await SIGAPState.loadAll(); } catch (e) { /* pesan error sudah ditampilkan */ }
   renderTabelRiwayat();
 }
 
